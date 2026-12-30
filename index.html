@@ -98,6 +98,18 @@
     .pc-label { font-size: .7rem; color: var(--very-muted); letter-spacing: .06em; margin-bottom: .35rem; }
     .pc-to { font-size: .85rem; color: var(--warm-black); padding: .5rem .75rem; background: var(--sand-tint); border-radius: 4px; margin-bottom: 1rem; }
     .pc-body { font-family: 'Lora', serif; font-size: .95rem; color: var(--warm-black); line-height: 1.75; padding: .75rem; background: #FEFCF9; border-radius: 4px; border-left: 2px solid var(--terracotta-light); }
+    .pc-draw-wrap { margin-top: 1rem; }
+    .pc-pad { width: 112px; height: 112px; border-radius: 6px; background: #FEFCF9; border: 1px solid var(--sand); display: flex; align-items: center; justify-content: center; }
+    .pc-pad svg { width: 84%; height: 84%; overflow: visible; filter: url(#ev-rough); animation: pcFade 7s ease-in-out infinite; }
+    .pc-pad path { fill: none; stroke: var(--forest); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+    .pc-pad .s1 { animation: pcD1 7s ease-in-out infinite; }
+    .pc-pad .s2 { animation: pcD2 7s ease-in-out infinite; }
+    .pc-pad .s3 { animation: pcD3 7s ease-in-out infinite; }
+    @keyframes pcD1 { 0%,5% { stroke-dashoffset: 1; opacity: 0; } 5.1% { opacity: 1; } 34%,100% { stroke-dashoffset: 0; opacity: 1; } }
+    @keyframes pcD2 { 0%,36% { stroke-dashoffset: 1; opacity: 0; } 36.1% { opacity: 1; } 50%,100% { stroke-dashoffset: 0; opacity: 1; } }
+    @keyframes pcD3 { 0%,52% { stroke-dashoffset: 1; opacity: 0; } 52.1% { opacity: 1; } 64%,100% { stroke-dashoffset: 0; opacity: 1; } }
+    @keyframes pcFade { 0%,88% { opacity: 1; } 97%,100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .pc-pad svg, .pc-pad path { animation: none !important; stroke-dashoffset: 0; } }
     .pc-cursor { display: inline-block; width: 2px; height: 1em; background: var(--terracotta); vertical-align: text-bottom; animation: blink 1s step-end infinite; margin-left: 1px; }
     .preview-schedule { background: var(--warm-white); border: 1px solid var(--sand); border-radius: 10px; padding: 1.5rem; box-shadow: 0 8px 32px rgba(28,28,26,.08); }
     .ps-title { font-size: .7rem; color: var(--very-muted); letter-spacing: .06em; margin-bottom: 1rem; }
@@ -177,6 +189,7 @@
   </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="ev-rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter></svg>
 
 <nav>
   <a href="#" class="logo" aria-label="everly home">everly<span class="cursor" aria-hidden="true">|</span></a>
@@ -216,6 +229,12 @@
   #arrive .a-cur { display: inline-block; width: 2px; height: 1em; background: #D9825B; margin-left: 3px; vertical-align: -0.12em; }
   #arrive .a-cur.blink { animation: blink 1.1s step-end infinite; }
   #arrive .a-rule { height: 1px; background: var(--sand); }
+  #arrive .a-doodle { height: 84px; width: 84px; }
+  #arrive .a-doodle svg { width: 100%; height: 100%; overflow: visible; display: block; filter: url(#ev-rough); }
+  #arrive .a-doodle path { fill: none; stroke: var(--forest); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; }
+  #arrive .a-doodle.draw path { animation: a-draw .8s ease-in-out both; animation-delay: calc(var(--i) * .55s); }
+  @keyframes a-draw { 0% { opacity: 0; stroke-dashoffset: 1; } 1% { opacity: 1; stroke-dashoffset: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { #arrive .a-doodle path, #arrive .a-doodle.draw path { animation: none !important; opacity: 1; stroke-dashoffset: 0; } }
   #arrive .a-meta { font-size: .8rem; color: #4F6158; line-height: 1.5; }
   #arrive .a-skip { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
   #arrive .a-col.a-right { gap: .75rem; }
@@ -258,6 +277,7 @@
               <span aria-hidden="true"><span id="a-typed"></span><span class="a-cur" id="a-cur"></span></span>
               <span class="a-sr" id="a-sr"></span>
             </p>
+            <div class="a-doodle" id="a-doodle" aria-hidden="true"></div>
             <div class="a-rule"></div>
             <div class="a-meta">written 16 december 2026 · delivered by everly.ink</div>
           </div>
@@ -288,6 +308,21 @@
   function nm() { return s.name.trim() || 'Mia'; }
   function full() { return cur().line.replace('{n}', nm()); }
 
+  var DOODLES = {
+    birthday: ['M51 82 C28 66 12 46 22 31 C30 21 44 26 49 40 C54 27 68 20 77 30 C88 43 72 64 49 81 C47 82 46 80 47 79'],
+    special: ['M49 10 C50 30 56 42 86 49 C60 55 53 68 52 90 C47 68 40 56 13 51 C40 45 46 32 48 12'],
+    first: ['M52 13 C74 13 89 31 85 53 C81 76 60 89 40 84 C20 79 11 58 16 38 C20 22 36 13 55 15', 'M36 39 C37 42 36 46 37 49 M64 37 C63 41 64 45 63 48', 'M30 61 C39 77 61 76 71 59'],
+    grad: ['M49 11 C52 22 57 33 61 39 C72 40 82 40 90 41 C83 48 74 54 67 59 C70 69 73 77 76 87 C66 81 58 75 50 71 C41 77 33 82 24 88 C28 77 31 70 33 59 C25 53 17 47 10 40 C21 40 31 38 40 38 C44 29 47 20 49 12'],
+    blessing: ['M21 45 C23 56 26 68 29 75 C34 81 58 80 64 74 C66 65 69 55 71 44 M19 47 C32 52 58 51 72 45', 'M71 51 C87 48 89 68 65 67', 'M37 37 C31 29 43 24 36 13 M53 36 C47 28 59 22 52 14', 'M12 86 C33 93 60 91 80 85']
+  };
+  function setDoodle() {
+    var d = $('a-doodle'), paths = DOODLES[s.moment] || [];
+    d.className = 'a-doodle';
+    d.innerHTML = '<svg viewBox="0 0 100 100">' + paths.map(function (dd, i) {
+      return '<path pathLength="1" style="--i:' + i + '" d="' + dd + '"/>';
+    }).join('') + '</svg>';
+  }
+
   function renderChips() {
     chipsEl.innerHTML = '';
     MOMENTS.forEach(function (m) {
@@ -314,11 +349,13 @@
     $('a-sr').textContent = line;
     $('a-typed').textContent = line.slice(0, n);
     $('a-cur').className = 'a-cur' + (typing ? '' : ' blink');
+    if (!typing) $('a-doodle').classList.add('draw');
   }
 
   function play() {
     clearInterval(timer);
     var card = $('a-card'); card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+    setDoodle();
     if (reduce) { s.t = 9999; paint(); return; }
     s.t = 0; paint();
     timer = setInterval(function () {
@@ -399,7 +436,7 @@
         <div class="step-number" aria-hidden="true">01</div>
         <div class="step-content">
           <h3>write your message</h3>
-          <p>compose anything: a birthday letter, an anniversary note, words of encouragement. add a little drawing of your own, if you like. take your time. there's no rush.</p>
+          <p>compose anything: a birthday letter, an anniversary note, words of encouragement. add a little drawing of your own, if you like.</p>
         </div>
       </div>
       <div class="preview-compose" aria-hidden="true">
@@ -411,6 +448,16 @@
         <div class="pc-label">your message</div>
         <div class="pc-body">
           by the time you read this, you'll be eighteen. i wrote this when you were still small enough to fall asleep on my shoulder. i want you to know that watching you grow has been the greatest thing i've ever done.<span class="pc-cursor"></span>
+        </div>
+        <div class="pc-draw-wrap">
+          <div class="pc-label">a little drawing</div>
+          <div class="pc-pad">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <path class="s1" pathLength="1" d="M51 82 C28 66 12 46 22 31 C30 21 44 26 49 40 C54 27 68 20 77 30 C88 43 72 64 49 81 C47 82 46 80 47 79"/>
+              <path class="s2" pathLength="1" d="M82 8 C83 14 85 18 94 21 C87 23 83 27 82 35 C80 28 77 24 69 22 C76 19 79 15 82 8"/>
+              <path class="s3" pathLength="1" d="M12 21 C16 23 19 25 22 27 M8 46 C12 45 15 47 19 46 M16 74 C19 72 22 70 25 67"/>
+            </svg>
+          </div>
         </div>
       </div>
     </div>
